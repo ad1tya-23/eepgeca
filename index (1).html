@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EEP // GECA • Electrical Engineering Command Portal</title>
+  <meta name="description" content="S.Y. B.Tech Electrical Engineering (EEP), Sem IV student portal at Govt. College of Engineering, Chh. Sambhajinagar — Attendance Tracker, Community Chat, and Batch Directory." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #05080f;
+      --surface: #0a101d;
+      --surface-2: #10192b;
+      --surface-3: #17233b;
+      --border: rgba(56, 189, 248, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.38);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #00e5ff;
+      --cyan-soft: rgba(0, 229, 255, 0.10);
+      --amber: #ffb020;
+      --amber-soft: rgba(255, 176, 32, 0.12);
+      --green: #00e676;
+      --green-bg: rgba(0, 230, 118, 0.12);
+      --red: #ff3d71;
+      --red-bg: rgba(255, 61, 113, 0.12);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Engineering PCB Blueprint Grid Background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      top: -220px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1000px;
+      height: 520px;
+      background: radial-gradient(ellipse, rgba(0, 229, 255, 0.11) 0%, rgba(255, 176, 32, 0.04) 40%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+    /* Tech Splash Intro */
+    #eep-splash {
+      position: fixed; inset: 0; z-index: 999999;
+      background: var(--bg);
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #eep-splash.hide-splash { opacity: 0; visibility: hidden; pointer-events: none; }
+    .sp-bolt {
+      width: 48px; height: 48px; margin-bottom: 12px;
+      filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.7));
+      animation: spPulse 1.2s ease-in-out infinite;
+    }
+    .sp-wordmark {
+      font-family: var(--mono); font-size: 2rem; font-weight: 700;
+      letter-spacing: 0.08em; color: #fff;
+    }
+    .sp-wordmark span { color: var(--cyan); }
+    .sp-sub {
+      margin-top: 8px; font-family: var(--mono); font-size: 0.74rem;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber);
+    }
+    .sp-bar-track {
+      width: 210px; height: 3px; background: #162238;
+      border-radius: 2px; overflow: hidden; margin-top: 22px;
+    }
+    .sp-bar-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      box-shadow: 0 0 10px var(--cyan);
+      animation: spLoad 1.25s ease-in-out forwards;
+    }
+    @keyframes spPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @keyframes spLoad { 0% { width: 0%; } 100% { width: 100%; } }
+
+    /* Sticky Telemetry Navbar */
+    .top-nav {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(5, 8, 15, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1080px; margin: 0 auto;
+      padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-weight: 700; font-size: 1.05rem;
+      letter-spacing: 0.04em; color: #fff;
+      cursor: pointer; user-select: none;
+    }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: var(--cyan-soft); border: 1px solid var(--border-hi);
+      display: grid; place-items: center; color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+    }
+    .brand span { color: var(--cyan); }
+    .brand-ver {
+      font-size: 0.62rem; color: var(--amber); border: 1px solid rgba(255,176,32,0.35);
+      background: var(--amber-soft); padding: 2px 6px; border-radius: 4px;
+    }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent;
+      padding: 7px 13px; border-radius: 6px;
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.02em; color: var(--muted);
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: #fff; border-color: var(--border); }
+    .nav-btn.active {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border-color: var(--border-hi);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.12);
+    }
+
+    /* Main Container */
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 1080px; margin: 0 auto;
+      padding: 22px 14px 60px;
+    }
+    .tab-pane { display: none; animation: fadeIn 0.22s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Engineering HUD Card Corners */
+    .hud-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .hud-card::before, .hud-card::after {
+      content: ""; position: absolute; width: 10px; height: 10px;
+      border-color: var(--cyan); border-style: solid; pointer-events: none; opacity: 0.7;
+    }
+    .hud-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+    .hud-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+    /* Home Hero */
+    .home-head { text-align: center; margin: 4px auto 20px; }
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+      animation: blink 1.6s infinite;
+    }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .gth-title {
+      margin: 0; font-size: 1.95rem; font-weight: 800; line-height: 1.18;
+      letter-spacing: -0.025em;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 65%, #00e5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gth-subtitle {
+      margin: 8px 0 18px; font-family: var(--mono); font-size: 0.88rem;
+      font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    /* Telemetry Strip */
+    .sys-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin-bottom: 18px;
+    }
+    .sys-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .sys-k { font-family: var(--mono); font-size: 0.64rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+    .sys-v { font-family: var(--mono); font-size: 0.92rem; font-weight: 700; color: #fff; }
+    .sys-v.cyan { color: var(--cyan); }
+    .sys-v.amber { color: var(--amber); }
+    .sys-v.green { color: var(--green); }
+
+    /* Campus Frame */
+    .campus-frame {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0,229,255,0.08);
+      background: var(--surface);
+    }
+    .campus-img { display: block; width: 100%; height: auto; object-fit: cover; }
+    .campus-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 12px 16px;
+      background: linear-gradient(transparent, rgba(5, 8, 15, 0.92));
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: 0.7rem; color: var(--cyan); letter-spacing: 0.06em;
+    }
+
+    /* Ticker */
+    .ticker {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      color: var(--text);
+      border-radius: 6px; padding: 10px 14px; overflow: hidden;
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 500;
+      letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+    }
+    .ticker-inner {
+      display: inline-block; padding-left: 100%;
+      animation: scrollTxt 22s linear infinite;
+    }
+    @keyframes scrollTxt { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+    /* Quick Cards */
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px;
+    }
+    .quick-card {
+      padding: 20px 18px; cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .quick-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      background: var(--surface-2);
+    }
+    .quick-tag {
+      font-family: var(--mono); font-size: 0.65rem; font-weight: 700;
+      color: var(--amber); letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 10px; display: block;
+    }
+    .quick-card h3 { margin: 0 0 7px; font-size: 1.02rem; color: #fff; font-weight: 700; }
+    .quick-card p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    /* Auth Card */
+    .sm-card {
+      max-width: 440px; margin: 28px auto;
+      padding: 36px 30px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .sm-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; margin-bottom: 6px;
+      font-family: var(--mono); font-size: 1.55rem; font-weight: 700;
+      color: #fff; letter-spacing: 0.02em;
+    }
+    .sm-logo span { color: var(--cyan); }
+    .sm-sub {
+      font-family: var(--mono); font-size: 0.7rem; color: var(--dim);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px;
+    }
+    .sm-input-wrap { position: relative; display: flex; align-items: center; margin-bottom: 14px; }
+    .sm-input {
+      width: 100%; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; font-size: 15px; font-family: var(--mono);
+      color: #fff; outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .sm-input::placeholder { color: var(--dim); font-family: var(--sans); }
+    .sm-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.12); }
+    .sm-eye {
+      position: absolute; right: 8px; background: transparent; border: none;
+      cursor: pointer; color: var(--muted); padding: 6px; font-size: 0.9rem;
+    }
+    .sm-preview {
+      text-align: left; margin: -8px 0 12px 2px;
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 600;
+      color: var(--cyan); min-height: 16px;
+    }
+    .sm-btn-primary {
+      width: 100%; margin-top: 8px; padding: 12px 16px;
+      background: var(--cyan); color: #05080f; border: none;
+      border-radius: 6px; font-family: var(--mono); font-size: 0.9rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      cursor: pointer; transition: box-shadow 0.16s, opacity 0.16s;
+    }
+    .sm-btn-primary:hover { box-shadow: 0 0 18px rgba(0, 229, 255, 0.4); opacity: 0.95; }
+    .sm-btn-outline {
+      width: 100%; margin-top: 10px; padding: 11px 16px;
+      background: transparent; color: var(--text); border: 1px solid var(--border-hi);
+      border-radius: 6px; font-family: var(--mono); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .sm-btn-outline:hover { background: var(--surface-2); border-color: var(--cyan); }
+    .sm-msg { margin-top: 12px; font-family: var(--mono); font-size: 0.78rem; color: var(--red); min-height: 18px; }
+
+    /* Attendance Dashboard */
+    .dash-panel { padding: 22px; }
+    .dash-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .dash-user h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .dash-user p { margin: 4px 0 0; font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); }
+    .btn-logout {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border-hi);
+      padding: 7px 13px; border-radius: 6px; font-family: var(--mono); font-size: 0.74rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+    .eep-stats-grid {
+      display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .ring-wrap { position: relative; width: 104px; height: 104px; margin: 0 auto; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 104px; height: 104px; }
+    .ring-bg { fill: none; stroke: #17233b; stroke-width: 9; }
+    .ring-fg { fill: none; stroke: var(--cyan); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease, stroke 0.3s ease; }
+    .ring-label {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 1.2rem; font-weight: 700; color: #fff;
+    }
+    .eep-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .eep-kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 10px; text-align: center;
+    }
+    .eep-kpi-val { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; color: #fff; }
+    .eep-kpi-lbl {
+      font-family: var(--mono); font-size: 0.66rem; font-weight: 600;
+      color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px;
+    }
+
+    .eep-add-row { display: flex; gap: 8px; margin-bottom: 18px; }
+    .eep-add-input {
+      flex: 1; padding: 10px 14px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px; font-family: var(--sans);
+      background: var(--bg); color: #fff; outline: none;
+    }
+    .eep-add-input:focus { border-color: var(--cyan); }
+    .eep-add-btn {
+      background: var(--cyan); color: #05080f; border: none;
+      border-radius: 6px; padding: 10px 16px; font-family: var(--mono);
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .subj-list { display: flex; flex-direction: column; gap: 10px; }
+    .subj-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .subj-card.is-oe { border-left: 3px solid var(--amber); }
+    .subj-info { min-width: 180px; flex: 1; }
+    .subj-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .subj-name { font-size: 0.94rem; font-weight: 700; color: #fff; }
+    .oe-badge {
+      background: var(--amber-soft); color: var(--amber);
+      border: 1px solid rgba(255,176,32,0.35); border-radius: 4px;
+      padding: 2px 7px; font-family: var(--mono); font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+    }
+    .subj-meta { margin-top: 5px; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+    .subj-pct.good { color: var(--green); font-weight: 700; }
+    .subj-pct.low { color: var(--red); font-weight: 700; }
+    .att-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .eep-btn {
+      border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--text);
+      border-radius: 6px; padding: 7px 11px; font-family: var(--mono); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .eep-btn.present { background: var(--green-bg); color: var(--green); border-color: rgba(0,230,118,0.4); }
+    .eep-btn.absent { background: var(--red-bg); color: var(--red); border-color: rgba(255,61,113,0.4); }
+    .eep-btn.del:hover { background: var(--red-bg); color: var(--red); border-color: rgba(255,61,113,0.4); }
+    .sync-status { text-align: right; font-family: var(--mono); font-size: 0.7rem; color: var(--dim); margin-top: 12px; }
+
+    /* Community Chat */
+    .chat-shell {
+      display: grid; grid-template-columns: 270px 1fr; height: 620px;
+      overflow: hidden;
+    }
+    .chat-side {
+      background: var(--bg); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .side-head { padding: 14px; border-bottom: 1px solid var(--border); }
+    .side-brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .side-brand strong { font-family: var(--mono); font-size: 0.92rem; color: #fff; }
+    .side-brand span { color: var(--cyan); }
+    .side-search {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.8rem; font-family: var(--mono);
+      background: var(--surface); color: #fff; outline: none;
+    }
+    .side-search:focus { border-color: var(--cyan); }
+    .side-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .side-label {
+      font-family: var(--mono); font-size: 0.64rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: var(--amber); padding: 8px 8px 4px;
+    }
+    .chat-item {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: 6px;
+      padding: 9px 10px; margin-bottom: 3px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      font-family: inherit; color: var(--text);
+    }
+    .chat-item:hover { background: var(--surface-2); }
+    .chat-item.active { background: var(--cyan-soft); border-color: var(--border-hi); color: var(--cyan); }
+    .ci-avatar {
+      width: 32px; height: 32px; border-radius: 6px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border-hi); color: #fff;
+      display: grid; place-items: center; font-family: var(--mono); font-size: 0.74rem; font-weight: 700;
+    }
+    .ci-avatar.grp { background: var(--cyan); color: #05080f; border: none; }
+    .ci-meta { min-width: 0; }
+    .ci-name { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ci-sub { font-family: var(--mono); font-size: 0.66rem; color: var(--dim); }
+
+    .chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+    .chat-top {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .chat-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .btn-back-side { display: none; background: var(--surface-2); color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-family: var(--mono); font-size: 0.76rem; cursor: pointer; }
+    .chat-title { font-family: var(--mono); font-size: 0.9rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--dim); }
+    .btn-notif {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 10px; font-family: var(--mono); font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-notif.on { background: var(--cyan-soft); color: var(--cyan); border-color: var(--border-hi); }
+
+    .chat-msgs {
+      flex: 1; overflow-y: auto; padding: 16px 18px;
+      background: #060a14;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg-empty { margin: auto; text-align: center; font-family: var(--mono); color: var(--dim); font-size: 0.8rem; }
+    .msg-row { position: relative; display: flex; flex-direction: column; max-width: 78%; }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.them { align-self: flex-start; align-items: flex-start; }
+    .msg-sender { font-family: var(--mono); font-size: 0.64rem; font-weight: 600; color: var(--amber); margin-bottom: 3px; padding: 0 4px; }
+    .msg-bubble-wrap { position: relative; display: flex; flex-direction: column; }
+    .msg-bubble {
+      padding: 9px 13px; border-radius: 8px; font-size: 0.88rem; line-height: 1.45;
+      word-wrap: break-word; white-space: pre-wrap;
+    }
+    .msg-row.me .msg-bubble { background: var(--cyan); color: #05080f; font-weight: 600; border-bottom-right-radius: 2px; }
+    .msg-row.them .msg-bubble { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+    .msg-bubble a { color: inherit; text-decoration: underline; }
+    .msg-img { display: block; max-width: 240px; max-height: 220px; border-radius: 6px; margin-top: 6px; cursor: pointer; }
+    .msg-file {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+      padding: 6px 10px; border-radius: 6px; background: rgba(0,0,0,0.25);
+      font-size: 0.78rem; font-weight: 600; text-decoration: none;
+    }
+    .react-picker {
+      display: none; position: absolute; top: -34px; z-index: 10;
+      background: var(--surface-2); border: 1px solid var(--border-hi);
+      border-radius: 999px; padding: 2px 6px; align-items: center; gap: 2px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+    .msg-row.me .react-picker { right: 0; }
+    .msg-row.them .react-picker { left: 0; }
+    .msg-row:hover .react-picker, .msg-row.show-picker .react-picker { display: flex; }
+    .rp-btn { background: transparent; border: none; cursor: pointer; font-size: 0.95rem; padding: 2px 4px; }
+    .rp-del { background: transparent; border: none; border-left: 1px solid var(--border-hi); cursor: pointer; font-size: 0.85rem; padding: 2px 6px; color: var(--red); margin-left: 2px; }
+    .msg-reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .react-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 2px 8px; font-family: var(--mono); font-size: 0.7rem; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .react-pill.mine { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
+    .msg-time { font-family: var(--mono); font-size: 0.62rem; color: var(--dim); margin-top: 3px; padding: 0 4px; }
+    .att-preview {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 14px; background: var(--cyan-soft); border-top: 1px solid var(--border-hi);
+      font-family: var(--mono); font-size: 0.74rem; color: var(--cyan); font-weight: 600;
+    }
+    .att-clear { background: transparent; border: none; color: var(--red); font-weight: 700; cursor: pointer; }
+    .chat-form { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface); }
+    .btn-attach {
+      background: var(--surface-2); border: 1px solid var(--border-hi); color: #fff;
+      border-radius: 6px; width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; cursor: pointer;
+    }
+    .chat-input {
+      flex: 1; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px; font-family: var(--sans);
+      color: #fff; outline: none; background: var(--bg); min-width: 0;
+    }
+    .chat-input:focus { border-color: var(--cyan); }
+    .chat-send {
+      background: var(--cyan); color: #05080f; border: none;
+      border-radius: 6px; padding: 10px 16px; font-family: var(--mono); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Directory */
+    .dir-panel { padding: 22px; }
+    .dir-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .dir-top h2 { margin: 0; font-family: var(--mono); font-size: 1.08rem; font-weight: 700; color: #fff; }
+    .dir-search {
+      padding: 9px 14px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--bg); color: #fff; font-family: var(--mono); font-size: 13px; width: 270px; max-width: 100%; outline: none;
+    }
+    .dir-search:focus { border-color: var(--cyan); }
+    .dir-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px; max-height: 560px; overflow-y: auto; padding-right: 4px;
+    }
+    .dir-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;
+      transition: border-color 0.15s;
+    }
+    .dir-card:hover { border-color: var(--cyan); }
+    .dir-roll {
+      width: 38px; height: 38px; border-radius: 6px; flex-shrink: 0;
+      background: var(--cyan-soft); border: 1px solid var(--border-hi);
+      color: var(--cyan); display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 0.85rem;
+    }
+    .dir-name { font-size: 0.84rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .dir-oe { font-family: var(--mono); font-size: 0.68rem; color: var(--amber); margin-top: 4px; line-height: 1.35; }
+
+    .site-footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 20px 12px; border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.72rem; color: var(--dim);
+      letter-spacing: 0.04em;
+    }
+    .site-footer span { color: var(--cyan); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      .gth-title { font-size: 1.32rem; }
+      .gth-subtitle { font-size: 0.74rem; }
+      .sys-strip { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid { grid-template-columns: 1fr; }
+      .eep-stats-grid { grid-template-columns: 1fr; text-align: center; }
+      .eep-add-row { flex-direction: column; }
+      .subj-card { flex-direction: column; align-items: stretch; }
+      .att-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .chat-shell { grid-template-columns: 1fr; height: 76vh; min-height: 460px; }
+      .btn-back-side { display: inline-flex; }
+      .chat-shell.show-chat .chat-side { display: none; }
+      .chat-shell:not(.show-chat) .chat-main { display: none; }
+      .campus-overlay { font-size: 0.6rem; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Intro -->
+  <div id="eep-splash">
+    <svg class="sp-bolt" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="rgba(0,229,255,0.2)"/>
+    </svg>
+    <div class="sp-wordmark">EEP<span>//</span>GECA</div>
+    <div class="sp-sub">Initializing Sem IV Portal...</div>
+    <div class="sp-bar-track"><div class="sp-bar-fill"></div></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <div class="brand" data-tab="home">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div>EEP<span>//</span>GECA</div>
+        <span class="brand-ver">SEM-IV</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="home">01_HOME</button>
+        <button class="nav-btn" data-tab="attendance">02_ATTEND</button>
+        <button class="nav-btn" data-tab="chat">03_COMMS</button>
+        <button class="nav-btn" data-tab="directory">04_DIR</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-pane active">
+      <div class="home-head">
+        <div class="hero-kicker"><span class="live-dot"></span> SYS.ONLINE • BATCH 2025–29 • CHH. SAMBHAJINAGAR</div>
+        <h1 class="gth-title">Govt. College of Engineering, Chh. Sambhajinagar</h1>
+        <p class="gth-subtitle">Department of Electrical Engineering // EEP</p>
+      </div>
+
+      <div class="sys-strip">
+        <div class="sys-pill"><span class="sys-k">Active Nodes</span><span class="sys-v cyan">56 Students</span></div>
+        <div class="sys-pill"><span class="sys-k">Current Term</span><span class="sys-v amber">Semester IV</span></div>
+        <div class="sys-pill"><span class="sys-k">Cloud Sync</span><span class="sys-v green">● Connected</span></div>
+        <div class="sys-pill"><span class="sys-k">Min Threshold</span><span class="sys-v">75% Attendance</span></div>
+      </div>
+
+      <div class="campus-frame">
+        <img src="campus.jpg" alt="GECA Campus Aerial View" class="campus-img" />
+        <div class="campus-overlay">
+          <span>LOC // 19.8682° N, 75.3241° E</span>
+          <span>GECA ELECTRICAL HQ</span>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="ticker-inner">
+          [NOTICE] S.Y. B.Tech Electrical Engineering (EEP) Semester IV Portal Active • Provisional Open Elective (OE) Allotments Integrated • Firebase Real-Time Sync Enabled
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <div class="hud-card quick-card" data-tab="attendance">
+          <span class="quick-tag">// MODULE_01</span>
+          <h3>Attendance Tracker</h3>
+          <p>Real-time lecture & lab counter with your allotted Semester IV Open Elective pre-loaded automatically.</p>
+        </div>
+        <div class="hud-card quick-card" data-tab="chat">
+          <span class="quick-tag">// MODULE_02</span>
+          <h3>Community Comms</h3>
+          <p>General batch channel and private 1-to-1 DMs with reactions, alerts, file attachments, and message delete.</p>
+        </div>
+        <div class="hud-card quick-card" data-tab="directory">
+          <span class="quick-tag">// MODULE_03</span>
+          <h3>Active Directory</h3>
+          <p>Searchable roster of all 56 active batchmates mapped with their provisionally allotted Open Electives.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE TAB -->
+    <section id="tab-attendance" class="tab-pane">
+      <div id="att-auth-panel" class="hud-card sm-card">
+        <div class="sm-logo">EEP<span>//</span>ATTEND</div>
+        <div class="sm-sub">Authenticate with Roll Number</div>
+        <div class="sm-input-wrap">
+          <input type="number" id="att-roll" class="sm-input" placeholder="Roll Number (1–68)" min="1" max="68" inputmode="numeric" />
+        </div>
+        <div id="att-preview" class="sm-preview"></div>
+        <div class="sm-input-wrap">
+          <input type="password" id="att-pass" class="sm-input" placeholder="Password (min 6 chars)" />
+          <button type="button" id="att-eye-btn" class="sm-eye">👁</button>
+        </div>
+        <button type="button" id="att-btn-login" class="sm-btn-primary">Log in</button>
+        <button type="button" id="att-btn-signup" class="sm-btn-outline">Create Student Account</button>
+        <div id="att-auth-msg" class="sm-msg"></div>
+      </div>
+
+      <div id="att-dash-panel" class="hud-card dash-panel hidden">
+        <div class="dash-top">
+          <div class="dash-user">
+            <h2 id="att-user-name">Student Name</h2>
+            <p id="att-user-sub">ROLL_00 // S.Y. B.Tech Electrical (EEP) Sem IV</p>
+          </div>
+          <button type="button" id="att-btn-logout" class="btn-logout">DISCONNECT</button>
+        </div>
+
+        <div class="eep-stats-grid">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 104 104">
+              <circle class="ring-bg" cx="52" cy="52" r="44"></circle>
+              <circle class="ring-fg" id="att-ring" cx="52" cy="52" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"></circle>
+            </svg>
+            <div class="ring-label" id="att-pct-label">0%</div>
+          </div>
+          <div class="eep-kpi-row">
+            <div class="eep-kpi"><div class="eep-kpi-val" id="att-kpi-present">0</div><div class="eep-kpi-lbl">Present</div></div>
+            <div class="eep-kpi"><div class="eep-kpi-val" id="att-kpi-absent">0</div><div class="eep-kpi-lbl">Absent</div></div>
+            <div class="eep-kpi"><div class="eep-kpi-val" id="att-kpi-total">0</div><div class="eep-kpi-lbl">Total</div></div>
+          </div>
+        </div>
+
+        <form class="eep-add-row" id="att-add-form">
+          <input type="text" id="att-new-subj" class="eep-add-input" placeholder="Add subject or lab (e.g., Electrical Machines I)..." maxlength="80" />
+          <button type="submit" class="eep-add-btn">+ ADD</button>
+        </form>
+
+        <div id="att-subj-list" class="subj-list"></div>
+        <div id="att-sync-status" class="sync-status">SYNC // Firebase</div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY CHAT TAB -->
+    <section id="tab-chat" class="tab-pane">
+      <div id="cm-auth-panel" class="hud-card sm-card">
+        <div class="sm-logo">EEP<span>//</span>COMMS</div>
+        <div class="sm-sub">Encrypted Batch Channel Access</div>
+        <div class="sm-input-wrap">
+          <input type="number" id="cm-roll" class="sm-input" placeholder="Roll Number (1–68)" min="1" max="68" inputmode="numeric" />
+        </div>
+        <div id="cm-preview" class="sm-preview"></div>
+        <div class="sm-input-wrap">
+          <input type="password" id="cm-pass" class="sm-input" placeholder="Password (min 6 chars)" />
+          <button type="button" id="cm-eye-btn" class="sm-eye">👁</button>
+        </div>
+        <button type="button" id="cm-btn-login" class="sm-btn-primary">Log in</button>
+        <button type="button" id="cm-btn-signup" class="sm-btn-outline">Create Student Account</button>
+        <div id="cm-auth-msg" class="sm-msg"></div>
+      </div>
+
+      <div id="cm-chat-shell" class="hud-card chat-shell hidden">
+        <div class="chat-side">
+          <div class="side-head">
+            <div class="side-brand">
+              <strong><span>EEP</span>//CHAT</strong>
+              <button type="button" id="cm-btn-logout" class="btn-logout">EXIT</button>
+            </div>
+            <input type="text" id="cm-search" class="side-search" placeholder="filter roll/name..." />
+          </div>
+          <div class="side-list" id="cm-side-list"></div>
+        </div>
+        <div class="chat-main">
+          <div class="chat-top">
+            <div class="chat-top-left">
+              <button type="button" id="cm-btn-back" class="btn-back-side">← CH</button>
+              <div>
+                <div class="chat-title" id="cm-active-title"># general-batch</div>
+                <div class="chat-sub" id="cm-active-sub">All active S.Y. B.Tech Electrical (EEP) students</div>
+              </div>
+            </div>
+            <button type="button" id="cm-btn-notif" class="btn-notif">🔔 ALERTS</button>
+          </div>
+          <div class="chat-msgs" id="cm-msgs"><div class="msg-empty">// no transmissions yet</div></div>
+          <div id="cm-att-preview" class="att-preview hidden">
+            <span id="cm-att-name"></span>
+            <button type="button" id="cm-att-clear" class="att-clear">✕</button>
+          </div>
+          <form class="chat-form" id="cm-form">
+            <input type="file" id="cm-file" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt" />
+            <button type="button" id="cm-btn-attach" class="btn-attach" title="Attach image or file">📎</button>
+            <input type="text" id="cm-input" class="chat-input" placeholder="Transmit message or Drive link..." maxlength="600" autocomplete="off" />
+            <button type="submit" class="chat-send">SEND</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTORY TAB -->
+    <section id="tab-directory" class="tab-pane">
+      <div class="hud-card dir-panel">
+        <div class="dir-top">
+          <h2>// ACTIVE_ROSTER [56]</h2>
+          <input type="text" id="dir-search" class="dir-search" placeholder="search roll, name, or OE..." />
+        </div>
+        <div id="dir-grid" class="dir-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>EEP//GECA</span> • Dept. of Electrical Engineering • Govt. College of Engineering, Chh. Sambhajinagar
+  </footer>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      // Splash screen (once per session)
+      const splash = document.getElementById("eep-splash");
+      if (sessionStorage.getItem("eep_intro_seen")) {
+        splash.style.display = "none";
+      } else {
+        sessionStorage.setItem("eep_intro_seen", "1");
+        setTimeout(() => {
+          splash.classList.add("hide-splash");
+          setTimeout(() => { splash.style.display = "none"; }, 600);
+        }, 1400);
+      }
+
+      // Tab Navigation
+      function switchTab(tab) {
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        const target = document.getElementById("tab-" + tab);
+        if (target) target.classList.add("active");
+        document.querySelectorAll(`.nav-btn[data-tab="${tab}"]`).forEach((b) => b.classList.add("active"));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.querySelectorAll("[data-tab]").forEach((el) => {
+        el.addEventListener("click", () => switchTab(el.dataset.tab));
+      });
+
+      // Firebase Setup
+      const firebaseConfig = {
+        apiKey: "AIzaSyCjlx2lIf_J6P1qiJCXiqrBPuhKMyCME5U",
+        authDomain: "eepgeca-portal.firebaseapp.com",
+        projectId: "eepgeca-portal",
+        storageBucket: "eepgeca-portal.firebasestorage.app",
+        messagingSenderId: "135313829839",
+        appId: "1:135313829839:web:f02e2759bf2c450f336cba",
+        measurementId: "G-FV68J566SJ"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      // 56 Active Students
+      const DIRECTORY = [
+        ["01", "AASHI DWIVEDI"], ["02", "ADHAV PRAJWAL PRAMOD"], ["03", "AGNIHOTRI PURVA AJAY"],
+        ["04", "AMRUTKAR PRIYA SANDIP"], ["05", "CHAVHAN ANKUSH ANILKUMAR"], ["06", "BHANDARI RUTVIJ SACHIN"],
+        ["07", "BHATTAD VEDANT NISHANT"], ["08", "CHINDALIYA SAAHIL ANIL"], ["09", "SHARVARI KISHOR CHOUDHARI"],
+        ["10", "DEGAONKAR SAKSHI PUNDLIK"], ["11", "SHLOK SUBHASH DEOKAR"], ["12", "DERE MAYUR APPA"],
+        ["13", "DHOK SANCHITA SANTOSH"], ["14", "DHOLE ISHVARI PRASHANT"], ["15", "DONGARE NAMRATA NILESH"],
+        ["17", "BAJAEM IBRAHIM GALIB"], ["18", "GAMLADU BHAVISHYA NARAYAN"], ["20", "GONGE PARTH ASHOK"],
+        ["21", "GULVE SAMIKSHA PRABHAKAR"], ["22", "HRUTUPARNA GAWANDE"], ["23", "JADHAV SHRAVANI SHYAM"],
+        ["24", "JAGTAP SRUSHTI RAMESHWAR"], ["25", "KALE OM VILAS"], ["26", "KAMLAKAR MANALI SACHIN"],
+        ["27", "KHADAP AKSHATA LAXMANRAO"], ["28", "KHAMBAT SRUSHTI BHAUSAHEB"], ["32", "KHATI ANIRUDDHA SACHIN"],
+        ["33", "MADGE SADHANA SUDHAKAR"], ["34", "MANAPURE CHAKRADHAR SANJAY"], ["35", "MANE ATHARV AJIT"],
+        ["36", "MATHE ABHAY NINAJI"], ["37", "MENGADE ADITYA ADINATH"], ["38", "MOHOD SHRAVAN ATULRAO"],
+        ["40", "MORE PRANAV RAJARAM"], ["41", "MOTE PRATHMESH SANJAY"], ["42", "MUNDANE PARIKSHIT PRAFULLA"],
+        ["43", "MUNDHE SHWETA RAMDAS"], ["44", "NANDLAL WASULE NARENDRARAO"], ["45", "PACHFULE SHARAD RUSHIKESH"],
+        ["46", "PAGARE ANSHUMAN RANJEET"], ["47", "PATIL PRASAD MILIND"], ["49", "RAHANGDALE ADITYA YOGENDRA"],
+        ["50", "RAJPUT PRIYA SHAKTISINGH"], ["52", "RAUT ARNAV VINOD"], ["53", "SAPKAL VISHAL BHAUSAHEB"],
+        ["54", "SATPUTE APURVA AJAY"], ["56", "SHINDE VEDANT SURYAKANT"], ["57", "SIRSATH ABHISHEK GAJANAN"],
+        ["58", "SONUNE AKANSHA GAJANAN"], ["59", "TAMBE SUDARSHAN SANJAY"], ["60", "TATHE GAURAV ANANT"],
+        ["62", "SHINDE TEJAS VINOD"], ["63", "TILKARI SOHAM DEEPAK"], ["66", "WAHULE SWARALI CHAKRADHAR"],
+        ["67", "WALOKAR ADINATH NITIN"], ["68", "YADAV SHRIGEETA CHANDRAKANT"]
+      ];
+      const DIR_MAP = Object.fromEntries(DIRECTORY);
+
+      const OE_MAP = {
+        "01": "MEOEC2020 Total Quality Management",
+        "02": "CEOEC1020 Disaster Management",
+        "03": "ETOEC1020 German II",
+        "04": "CEOEC1020 Disaster Management",
+        "05": "ETOEC1022 Science of happiness",
+        "06": "CEOEC1020 Disaster Management",
+        "07": "MEOEC2021 Industrial Management",
+        "08": "ETOEC1023 Digital Marketing",
+        "09": "ETOEC1020 German II",
+        "10": "ETOEC1020 German II",
+        "11": "ETOEC1023 Digital Marketing",
+        "12": "CEOEC1020 Disaster Management",
+        "13": "ETOEC1023 Digital Marketing",
+        "14": "CEOEC1020 Disaster Management",
+        "15": "CEOEC1020 Disaster Management",
+        "17": "CEOEC1020 Disaster Management",
+        "18": "CEOEC1020 Disaster Management",
+        "20": "CSOEC1020 Professional Ethics and Cyber Laws",
+        "21": "CEOEC1020 Disaster Management",
+        "22": "CEOEC1020 Disaster Management",
+        "23": "ETOEC1021 Japanese II",
+        "24": "ETOEC1023 Digital Marketing",
+        "25": "CEOEC1020 Disaster Management",
+        "26": "MEOEC2021 Industrial Management",
+        "27": "ETOEC1023 Digital Marketing",
+        "28": "ETOEC1020 German II",
+        "32": "ETOEC1022 Science of happiness",
+        "33": "ETOEC1023 Digital Marketing",
+        "34": "MEOEC2024 Legal Literacy and Responsible Youth",
+        "35": "ETOEC1023 Digital Marketing",
+        "36": "CSOEC1020 Professional Ethics and Cyber Laws",
+        "37": "CEOEC1020 Disaster Management",
+        "38": "ETOEC1023 Digital Marketing",
+        "40": "MEOEC2024 Legal Literacy and Responsible Youth",
+        "41": "CEOEC1020 Disaster Management",
+        "42": "ETOEC1020 German II",
+        "43": "ETOEC1021 Japanese II",
+        "44": "CSOEC1020 Professional Ethics and Cyber Laws",
+        "45": "CEOEC1020 Disaster Management",
+        "46": "ETOEC1023 Digital Marketing",
+        "47": "ETOEC1022 Science of happiness",
+        "49": "ETOEC1022 Science of happiness",
+        "50": "CEOEC1020 Disaster Management",
+        "52": "CEOEC1020 Disaster Management",
+        "53": "CEOEC1020 Disaster Management",
+        "54": "ETOEC1023 Digital Marketing",
+        "56": "ETOEC1022 Science of happiness",
+        "57": "CEOEC1020 Disaster Management",
+        "58": "CEOEC1020 Disaster Management",
+        "59": "ETOEC1022 Science of happiness",
+        "60": "ETOEC1022 Science of happiness",
+        "62": "CEOEC1020 Disaster Management",
+        "63": "CEOEC1020 Disaster Management",
+        "66": "ETOEC1022 Science of happiness",
+        "67": "ETOEC1022 Science of happiness",
+        "68": "MEOEC2022 Manufacturing Management"
+      };
+
+      const EMOJIS = ["👍", "❤️", "😂", "🔥", "😮"];
+      function escapeHtml(s) {
+        return (s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+      function linkify(s) {
+        return escapeHtml(s).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      }
+
+      // Directory Render
+      const dirGrid = document.getElementById("dir-grid");
+      const dirSearch = document.getElementById("dir-search");
+      function renderDirectory(q) {
+        const query = (q || "").trim().toLowerCase();
+        dirGrid.innerHTML = "";
+        DIRECTORY.forEach(([roll, name]) => {
+          const oe = OE_MAP[roll] || "";
+          if (query && !roll.includes(query) && !name.toLowerCase().includes(query) && !oe.toLowerCase().includes(query)) return;
+          const card = document.createElement("div");
+          card.className = "dir-card";
+          card.innerHTML = `
+            <div class="dir-roll">${roll}</div>
+            <div>
+              <div class="dir-name">${escapeHtml(name)}</div>
+              <div class="dir-oe">${escapeHtml(oe)}</div>
+            </div>
+          `;
+          dirGrid.appendChild(card);
+        });
+      }
+      dirSearch.addEventListener("input", () => renderDirectory(dirSearch.value));
+      renderDirectory("");
+
+      // Shared Auth Helper
+      function bindAuthForm(prefix) {
+        const rollIn = document.getElementById(prefix + "-roll");
+        const passIn = document.getElementById(prefix + "-pass");
+        const prev = document.getElementById(prefix + "-preview");
+        const msg = document.getElementById(prefix + "-auth-msg");
+
+        document.getElementById(prefix + "-eye-btn").onclick = () => {
+          passIn.type = passIn.type === "password" ? "text" : "password";
+        };
+        rollIn.addEventListener("input", () => {
+          const n = parseInt(rollIn.value.trim(), 10);
+          if (!isNaN(n) && n >= 1 && n <= 68) {
+            const p = String(n).padStart(2, "0");
+            prev.style.color = DIR_MAP[p] ? "#00e5ff" : "#ff3d71";
+            prev.textContent = DIR_MAP[p] ? `// ${DIR_MAP[p]}` : "// Roll not on active Sem IV list";
+          } else {
+            prev.textContent = "";
+          }
+        });
+        function getCreds() {
+          const n = parseInt(rollIn.value.trim(), 10);
+          const pass = passIn.value;
+          if (isNaN(n) || n < 1 || n > 68) { msg.textContent = "Enter a valid roll number (1–68)."; return null; }
+          const p = String(n).padStart(2, "0");
+          if (!DIR_MAP[p]) { msg.textContent = "Roll number not on active Sem IV list."; return null; }
+          if (pass.length < 6) { msg.textContent = "Password must be at least 6 characters."; return null; }
+          return { email: `bt25f03f0${p}@geca.ac.in`, pass };
+        }
+        document.getElementById(prefix + "-btn-login").onclick = () => {
+          const c = getCreds(); if (!c) return;
+          msg.style.color = "#94a3b8"; msg.textContent = "Authenticating...";
+          auth.signInWithEmailAndPassword(c.email, c.pass).then(() => msg.textContent = "").catch((e) => { msg.style.color = "#ff3d71"; msg.textContent = e.message; });
+        };
+        document.getElementById(prefix + "-btn-signup").onclick = () => {
+          const c = getCreds(); if (!c) return;
+          msg.style.color = "#94a3b8"; msg.textContent = "Provisioning account...";
+          auth.createUserWithEmailAndPassword(c.email, c.pass).then(() => msg.textContent = "").catch((e) => { msg.style.color = "#ff3d71"; msg.textContent = e.message; });
+        };
+      }
+      bindAuthForm("att");
+      bindAuthForm("cm");
+
+      document.getElementById("att-btn-logout").onclick = () => auth.signOut();
+      document.getElementById("cm-btn-logout").onclick = () => auth.signOut();
+
+      // State
+      const RING_CIRC = 276.46;
+      let myRoll = null, myName = null, subjects = [];
+      let activeChannel = "general", unsubMsgs = null, pendingAttachment = null;
+      let notifEnabled = false, unreadCount = 0, origTitle = document.title, initialLoadDone = false;
+
+      // Attendance
+      const subjListEl = document.getElementById("att-subj-list");
+      const syncEl = document.getElementById("att-sync-status");
+
+      function saveAttendance() {
+        if (!auth.currentUser) return;
+        syncEl.textContent = "SYNC // writing...";
+        db.collection("attendance").doc(auth.currentUser.uid).set({
+          roll: myRoll, name: myName, subjects,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(() => syncEl.textContent = "SYNC // online ✓")
+          .catch((e) => syncEl.textContent = "SYNC ERROR // " + e.message);
+      }
+
+      function renderAttendance() {
+        let totalP = 0, totalC = 0;
+        subjects.forEach((s) => { totalP += s.present || 0; totalC += s.total || 0; });
+        const pct = totalC > 0 ? Math.round((totalP / totalC) * 100) : 0;
+        document.getElementById("att-kpi-present").textContent = totalP;
+        document.getElementById("att-kpi-absent").textContent = Math.max(0, totalC - totalP);
+        document.getElementById("att-kpi-total").textContent = totalC;
+        document.getElementById("att-pct-label").textContent = pct + "%";
+        const ring = document.getElementById("att-ring");
+        ring.style.strokeDashoffset = RING_CIRC - (RING_CIRC * pct) / 100;
+        ring.style.stroke = pct >= 75 ? "#00e676" : (totalC === 0 ? "#00e5ff" : "#ff3d71");
+
+        subjListEl.innerHTML = "";
+        if (!subjects.length) {
+          subjListEl.innerHTML = `<div style="text-align:center;font-family:var(--mono);color:#64748b;padding:20px;font-size:0.8rem;">// no subjects registered</div>`;
+          return;
+        }
+        subjects.forEach((s, idx) => {
+          const p = s.present || 0, t = s.total || 0;
+          const sp = t > 0 ? Math.round((p / t) * 100) : 0;
+          const card = document.createElement("div");
+          card.className = `subj-card ${s.isOE ? "is-oe" : ""}`;
+          const info = document.createElement("div");
+          info.className = "subj-info";
+          info.innerHTML = `<div class="subj-name-row"><span class="subj-name"></span>${s.isOE ? '<span class="oe-badge">ALLOTTED OE</span>' : ''}</div><div class="subj-meta">P: <strong>${p}</strong> / T: <strong>${t}</strong> • <span class="subj-pct ${t > 0 ? (sp >= 75 ? 'good' : 'low') : ''}">${sp}%</span></div>`;
+          info.querySelector(".subj-name").textContent = s.name;
+
+          const actions = document.createElement("div");
+          actions.className = "att-actions";
+          const bP = Object.assign(document.createElement("button"), { type: "button", className: "eep-btn present", textContent: "+P" });
+          bP.onclick = () => { s.history = s.history || []; s.history.push(1); s.present = p + 1; s.total = t + 1; renderAttendance(); saveAttendance(); };
+          const bA = Object.assign(document.createElement("button"), { type: "button", className: "eep-btn absent", textContent: "+A" });
+          bA.onclick = () => { s.history = s.history || []; s.history.push(0); s.total = t + 1; renderAttendance(); saveAttendance(); };
+          const bU = Object.assign(document.createElement("button"), { type: "button", className: "eep-btn", textContent: "UNDO" });
+          bU.onclick = () => {
+            if (s.history && s.history.length) { if (s.history.pop() === 1 && s.present > 0) s.present--; if (s.total > 0) s.total--; renderAttendance(); saveAttendance(); }
+            else if (t > 0) { s.total--; if (s.present > s.total) s.present = s.total; renderAttendance(); saveAttendance(); }
+          };
+          const bD = Object.assign(document.createElement("button"), { type: "button", className: "eep-btn del", textContent: "DEL" });
+          bD.onclick = () => { if (confirm(`Remove "${s.name}"?`)) { subjects.splice(idx, 1); renderAttendance(); saveAttendance(); } };
+          actions.append(bP, bA, bU, bD);
+          card.append(info, actions);
+          subjListEl.appendChild(card);
+        });
+      }
+
+      document.getElementById("att-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("att-new-subj");
+        const name = inp.value.trim();
+        if (!name) return;
+        subjects.push({ name, present: 0, total: 0, history: [], isOE: false });
+        inp.value = "";
+        renderAttendance(); saveAttendance();
+      });
+
+      // Chat
+      const chatShell = document.getElementById("cm-chat-shell");
+      const sideList = document.getElementById("cm-side-list");
+      const searchIn = document.getElementById("cm-search");
+      const msgsEl = document.getElementById("cm-msgs");
+      const notifBtn = document.getElementById("cm-btn-notif");
+      const fileIn = document.getElementById("cm-file");
+      const attPrev = document.getElementById("cm-att-preview");
+      const attName = document.getElementById("cm-att-name");
+
+      function playBeep() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "triangle"; osc.frequency.value = 720; gain.gain.value = 0.04;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 100);
+        } catch (e) {}
+      }
+
+      notifBtn.onclick = () => {
+        if (!("Notification" in window)) { notifEnabled = !notifEnabled; notifBtn.classList.toggle("on", notifEnabled); notifBtn.textContent = notifEnabled ? "🔔 ON" : "🔔 ALERTS"; return; }
+        Notification.requestPermission().then((p) => {
+          notifEnabled = (p === "granted");
+          notifBtn.classList.toggle("on", notifEnabled);
+          notifBtn.textContent = notifEnabled ? "🔔 ON" : "🔔 ALERTS";
+          if (notifEnabled) playBeep();
+        });
+      };
+      window.addEventListener("focus", () => { unreadCount = 0; document.title = origTitle; });
+      document.getElementById("cm-btn-back").onclick = () => chatShell.classList.remove("show-chat");
+      document.getElementById("cm-btn-attach").onclick = () => fileIn.click();
+      document.getElementById("cm-att-clear").onclick = () => { pendingAttachment = null; fileIn.value = ""; attPrev.classList.add("hidden"); };
+
+      fileIn.addEventListener("change", () => {
+        const file = fileIn.files[0]; if (!file) return;
+        if (file.type.startsWith("image/")) {
+          const r = new FileReader();
+          r.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 720, scale = img.width > maxW ? maxW / img.width : 1;
+              const c = document.createElement("canvas");
+              c.width = img.width * scale; c.height = img.height * scale;
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              pendingAttachment = { type: "image", name: file.name, data: c.toDataURL("image/jpeg", 0.7) };
+              attName.textContent = `IMG // ${file.name}`;
+              attPrev.classList.remove("hidden");
+            };
+            img.src = ev.target.result;
+          };
+          r.readAsDataURL(file);
+        } else {
+          if (file.size > 500 * 1024) { alert("Please attach files under 500 KB, or paste a Google Drive link."); fileIn.value = ""; return; }
+          const r = new FileReader();
+          r.onload = (ev) => {
+            pendingAttachment = { type: "file", name: file.name, data: ev.target.result };
+            attName.textContent = `FILE // ${file.name}`;
+            attPrev.classList.remove("hidden");
+          };
+          r.readAsDataURL(file);
+        }
+      });
+
+      function dmId(r1, r2) { return "dm_" + [r1, r2].sort().join("_"); }
+
+      function toggleReaction(msgId, emoji, current) {
+        const ref = db.collection("community_chats").doc(activeChannel).collection("messages").doc(msgId);
+        const list = (current && Array.isArray(current[emoji])) ? [...current[emoji]] : [];
+        const idx = list.indexOf(myRoll);
+        if (idx >= 0) list.splice(idx, 1); else list.push(myRoll);
+        const upd = {}; upd[`reactions.${emoji}`] = list;
+        ref.update(upd).catch((e) => alert("Reaction error: " + e.message));
+      }
+
+      function renderSidebar(q) {
+        const query = (q || "").trim().toLowerCase();
+        sideList.innerHTML = `<div class="side-label">// CHANNELS</div>`;
+        const gBtn = document.createElement("button");
+        gBtn.type = "button";
+        gBtn.className = `chat-item ${activeChannel === "general" ? "active" : ""}`;
+        gBtn.innerHTML = `<div class="ci-avatar grp">#</div><div class="ci-meta"><div class="ci-name">general-batch</div><div class="ci-sub">All active students</div></div>`;
+        gBtn.onclick = () => openChannel("general", "# general-batch", "All active S.Y. B.Tech Electrical (EEP) students");
+        sideList.appendChild(gBtn);
+
+        const dmL = document.createElement("div"); dmL.className = "side-label"; dmL.textContent = "// DIRECT_MSGS";
+        sideList.appendChild(dmL);
+
+        DIRECTORY.forEach(([roll, name]) => {
+          if (roll === myRoll) return;
+          if (query && !roll.includes(query) && !name.toLowerCase().includes(query)) return;
+          const cid = dmId(myRoll, roll);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `chat-item ${activeChannel === cid ? "active" : ""}`;
+          btn.innerHTML = `<div class="ci-avatar">${roll}</div><div class="ci-meta"><div class="ci-name">${escapeHtml(name)}</div><div class="ci-sub">ROLL_${roll}</div></div>`;
+          btn.onclick = () => openChannel(cid, name, `DM // ROLL_${roll}`);
+          sideList.appendChild(btn);
+        });
+      }
+      searchIn.addEventListener("input", () => renderSidebar(searchIn.value));
+
+      function openChannel(cid, title, sub) {
+        activeChannel = cid;
+        document.getElementById("cm-active-title").textContent = title;
+        document.getElementById("cm-active-sub").textContent = sub;
+        chatShell.classList.add("show-chat");
+        initialLoadDone = false;
+        renderSidebar(searchIn.value);
+
+        if (unsubMsgs) unsubMsgs();
+        msgsEl.innerHTML = `<div class="msg-empty">// connecting...</div>`;
+        unsubMsgs = db.collection("community_chats").doc(cid).collection("messages")
+          .orderBy("ts", "asc").limitToLast(100)
+          .onSnapshot((snap) => {
+            if (initialLoadDone) {
+              snap.docChanges().forEach((ch) => {
+                if (ch.type === "added") {
+                  const m = ch.doc.data();
+                  if (m.fromRoll !== myRoll) {
+                    if (document.hidden || !document.hasFocus()) { unreadCount++; document.title = `(${unreadCount}) New message • ${origTitle}`; }
+                    if (notifEnabled) {
+                      playBeep();
+                      if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+                        new Notification(`${m.fromName} (${m.fromRoll})`, { body: m.text || (m.attachment ? m.attachment.name : "New message") });
+                      }
+                    }
+                  }
+                }
+              });
+            }
+            initialLoadDone = true;
+            msgsEl.innerHTML = "";
+            if (snap.empty) { msgsEl.innerHTML = `<div class="msg-empty">// no transmissions yet</div>`; return; }
+
+            snap.forEach((doc) => {
+              const m = doc.data();
+              const isMe = m.fromRoll === myRoll;
+              const row = document.createElement("div");
+              row.className = `msg-row ${isMe ? "me" : "them"}`;
+              const tStr = m.ts && m.ts.toDate ? m.ts.toDate().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }) : "sending...";
+
+              const wrap = document.createElement("div");
+              wrap.className = "msg-bubble-wrap";
+
+              const picker = document.createElement("div");
+              picker.className = "react-picker";
+              EMOJIS.forEach((emo) => {
+                const b = Object.assign(document.createElement("button"), { type: "button", className: "rp-btn", textContent: emo });
+                b.onclick = (ev) => { ev.stopPropagation(); row.classList.remove("show-picker"); toggleReaction(doc.id, emo, m.reactions || {}); };
+                picker.appendChild(b);
+              });
+              if (isMe) {
+                const dbBtn = Object.assign(document.createElement("button"), { type: "button", className: "rp-del", textContent: "🗑️", title: "Delete message" });
+                dbBtn.onclick = (ev) => {
+                  ev.stopPropagation(); row.classList.remove("show-picker");
+                  if (confirm("Delete this message?")) db.collection("community_chats").doc(activeChannel).collection("messages").doc(doc.id).delete().catch((e) => alert("Delete failed: " + e.message));
+                };
+                picker.appendChild(dbBtn);
+              }
+
+              const bubble = document.createElement("div");
+              bubble.className = "msg-bubble";
+              let inner = m.text ? linkify(m.text) : "";
+              if (m.attachment && m.attachment.data) {
+                inner += m.attachment.type === "image"
+                  ? `<img src="${m.attachment.data}" alt="${escapeHtml(m.attachment.name)}" class="msg-img" onclick="window.open(this.src,'_blank')">`
+                  : `<a href="${m.attachment.data}" download="${escapeHtml(m.attachment.name)}" class="msg-file">📄 ${escapeHtml(m.attachment.name)}</a>`;
+              }
+              bubble.innerHTML = inner;
+              bubble.onclick = () => row.classList.toggle("show-picker");
+              wrap.append(picker, bubble);
+
+              if (!isMe) {
+                const sd = document.createElement("div"); sd.className = "msg-sender"; sd.textContent = `ROLL_${m.fromRoll} // ${m.fromName}`;
+                row.appendChild(sd);
+              }
+              row.appendChild(wrap);
+
+              const rxs = m.reactions || {};
+              const keys = Object.keys(rxs).filter((k) => Array.isArray(rxs[k]) && rxs[k].length > 0);
+              if (keys.length) {
+                const rw = document.createElement("div"); rw.className = "msg-reacts";
+                keys.forEach((emo) => {
+                  const users = rxs[emo];
+                  const pill = Object.assign(document.createElement("button"), { type: "button", className: `react-pill ${users.includes(myRoll) ? "mine" : ""}`, textContent: `${emo} ${users.length}` });
+                  pill.onclick = () => toggleReaction(doc.id, emo, rxs);
+                  rw.appendChild(pill);
+                });
+                row.appendChild(rw);
+              }
+              const te = document.createElement("div"); te.className = "msg-time"; te.textContent = tStr;
+              row.appendChild(te);
+              msgsEl.appendChild(row);
+            });
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+          }, (e) => { msgsEl.innerHTML = `<div class="msg-empty" style="color:#ff3d71;">ERR // ${escapeHtml(e.message)}</div>`; });
+      }
+
+      document.getElementById("cm-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("cm-input");
+        const text = inp.value.trim();
+        if ((!text && !pendingAttachment) || !myRoll) return;
+        const payload = { text, fromRoll: myRoll, fromName: myName, fromUid: auth.currentUser.uid, reactions: {}, ts: firebase.firestore.FieldValue.serverTimestamp() };
+        if (pendingAttachment) payload.attachment = pendingAttachment;
+        inp.value = ""; pendingAttachment = null; fileIn.value = ""; attPrev.classList.add("hidden");
+        db.collection("community_chats").doc(activeChannel).collection("messages").add(payload).catch((err) => alert("Send failed: " + err.message));
+      });
+
+      // Global Auth State
+      auth.onAuthStateChanged((user) => {
+        if (!user) {
+          if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+          document.getElementById("att-auth-panel").classList.remove("hidden");
+          document.getElementById("att-dash-panel").classList.add("hidden");
+          document.getElementById("cm-auth-panel").classList.remove("hidden");
+          chatShell.classList.add("hidden");
+          return;
+        }
+        const match = user.email.match(/bt25f03f0(\d+)/i);
+        myRoll = match ? match[1] : null;
+        if (!myRoll || !DIR_MAP[myRoll]) { auth.signOut(); return; }
+        myName = DIR_MAP[myRoll];
+
+        document.getElementById("att-auth-panel").classList.add("hidden");
+        document.getElementById("att-dash-panel").classList.remove("hidden");
+        document.getElementById("att-user-name").textContent = myName;
+        document.getElementById("att-user-sub").textContent = `ROLL_${myRoll} // S.Y. B.Tech Electrical (EEP) Sem IV`;
+
+        syncEl.textContent = "SYNC // reading...";
+        db.collection("attendance").doc(user.uid).get().then((doc) => {
+          subjects = (doc.exists && Array.isArray(doc.data().subjects)) ? doc.data().subjects : [];
+          const allottedOE = OE_MAP[myRoll];
+          let changed = false;
+          if (allottedOE && !subjects.some((s) => s.name === allottedOE || s.isOE)) {
+            subjects.unshift({ name: allottedOE, present: 0, total: 0, history: [], isOE: true });
+            changed = true;
+          }
+          renderAttendance();
+          if (changed) saveAttendance();
+          else syncEl.textContent = "SYNC // online ✓";
+        }).catch((e) => syncEl.textContent = "SYNC ERROR // " + e.message);
+
+        document.getElementById("cm-auth-panel").classList.add("hidden");
+        chatShell.classList.remove("hidden");
+        renderSidebar(searchIn.value);
+        openChannel("general", "# general-batch", "All active S.Y. B.Tech Electrical (EEP) students");
+      });
+    })();
+  </script>
+</body>
+</html>
